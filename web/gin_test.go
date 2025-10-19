@@ -60,7 +60,7 @@ func TestGinRegisterWithUUID(t *testing.T) {
 	data := &RegisterRequest{
 		Token:    "123",
 		Username: "123",
-		userUID:  func() *uuid.UUID { v := uuid.New(); return &v }(),
+		UserUID:  func() *string { v := uuid.New().String(); return &v }(),
 	}
 
 	marshal, err := json.Marshal(data)
@@ -81,5 +81,5 @@ func TestGinRegisterWithUUID(t *testing.T) {
 	assert.NotEmpty(t, result.Token)
 	assert.NotEmpty(t, result.LastAuth)
 	assert.NotEmpty(t, result.Uuid)
-	assert.Equal(t, result.Uuid, response.UserUID.String())
+	assert.Equal(t, *data.UserUID, response.UserUID.String())
 }

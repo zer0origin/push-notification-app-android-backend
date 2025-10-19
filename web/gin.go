@@ -26,7 +26,7 @@ func CreateRouter(db database.Database) *gin.Engine {
 type RegisterRequest struct {
 	Token    string
 	Username string
-	userUID  *uuid.UUID
+	UserUID  *string
 }
 
 type UserController struct {
@@ -41,11 +41,11 @@ func (u UserController) handleRegister(context *gin.Context) {
 		return
 	}
 
-	var userUUID uuid.UUID
-	if body.userUID == nil {
-		userUUID = uuid.New()
+	var userUidStr string
+	if body.UserUID == nil {
+		userUidStr = uuid.New().String()
 	} else {
-		userUUID = *body.userUID
+		userUidStr = *body.UserUID
 	}
 
 	if body.Username == "" || body.Token == "" {
@@ -54,7 +54,7 @@ func (u UserController) handleRegister(context *gin.Context) {
 	}
 
 	user := database.User{
-		Uuid:     userUUID.String(),
+		Uuid:     userUidStr,
 		Username: body.Username,
 		Token:    body.Token,
 		LastAuth: time.Now(),
@@ -62,6 +62,6 @@ func (u UserController) handleRegister(context *gin.Context) {
 	u.db.Register(user)
 
 	context.JSON(200, gin.H{
-		"userUID": userUUID.String(),
+		"userUID": userUidStr,
 	})
 }
