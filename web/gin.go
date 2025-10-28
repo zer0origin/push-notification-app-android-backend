@@ -2,11 +2,8 @@ package web
 
 import (
 	"jsonEval/service/database"
-	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 )
 
 func CreateRouter(db database.Database) *gin.Engine {
@@ -19,49 +16,7 @@ func CreateRouter(db database.Database) *gin.Engine {
 
 	userController := UserController{db: db}
 	router.Handle("POST", "/register", userController.handleRegister)
+	router.Handle("POST", "/update", userController.handleUpdate)
 
 	return router
-}
-
-type RegisterRequest struct {
-	Token    string
-	Username string
-	UserUID  *string
-}
-
-type UserController struct {
-	db database.Database
-}
-
-func (u UserController) handleRegister(context *gin.Context) {
-	body := &RegisterRequest{}
-	err := context.ShouldBindBodyWithJSON(body)
-	if err != nil {
-		context.JSON(http.StatusInternalServerError, gin.H{"Error": err.Error()})
-		return
-	}
-
-	var userUidStr string
-	if body.UserUID == nil {
-		userUidStr = uuid.New().String()
-	} else {
-		userUidStr = *body.UserUID
-	}
-
-	if body.Username == "" || body.Token == "" {
-		context.JSON(http.StatusInternalServerError, gin.H{"message": "missing required args"})
-		return
-	}
-
-	user := database.User{
-		Uuid:     userUidStr,
-		Username: body.Username,
-		Token:    body.Token,
-		LastAuth: time.Now(),
-	}
-	u.db.Register(user)
-
-	context.JSON(200, gin.H{
-		"userUID": userUidStr,
-	})
 }

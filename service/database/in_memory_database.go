@@ -3,40 +3,46 @@ package database
 import (
 	"errors"
 	"fmt"
-	"time"
 )
 
 type MemoryDatabase struct {
-	Data map[string]User
+	Data map[string]*User
+}
+
+var UserNotFound = errors.New("the specified user was not found")
+
+func (m *MemoryDatabase) Update(user User) error {
+	if data, ok := m.Data[user.UserUid]; ok {
+		if user.Password != nil {
+			data.Password = user.Password
+		}
+
+		if user.Username != nil {
+			data.Username = user.Username
+		}
+
+		if user.Token != nil {
+			data.Token = user.Token
+		}
+		return nil
+	}
+
+	return UserNotFound
 }
 
 func NewMemoryDatabase() Database {
-	return &MemoryDatabase{Data: map[string]User{}}
+	return &MemoryDatabase{Data: map[string]*User{}}
 }
 
 func (m *MemoryDatabase) Register(user User) {
 	for s, u := range m.Data {
 		if u.Token == user.Token {
-			fmt.Println("Token Match, reusing uuid: " + user.Uuid)
-			m.Data[s] = user
-			_ = m.UpdateLastUsed(user.Uuid)
+			fmt.Println("Token Match, reusing uuid: " + user.UserUid)
+			m.Data[s] = &user
 			return
 		}
 	}
 
-	m.Data[user.Uuid] = user
-	fmt.Println("Setting new user with token, uuid: " + user.Uuid)
-	_ = m.UpdateLastUsed(user.Uuid)
-}
-
-var UserNotFound = errors.New("the specified user was not found")
-
-func (m *MemoryDatabase) UpdateLastUsed(userUid string) error {
-	data, ok := m.Data[userUid]
-	if !ok {
-		return UserNotFound
-	}
-
-	data.LastAuth = time.Now()
-	return nil
+	m.Data[user.UserUid] = &user
+	fmt.Println("Setting new user with token, uuid: " + user.UserUid)
 }

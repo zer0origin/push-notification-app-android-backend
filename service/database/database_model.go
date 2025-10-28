@@ -1,16 +1,13 @@
 package database
 
-import (
-	"time"
-)
-
 type Database interface {
 	Register(user User)
+	Update(user User) error
 }
 
 type User struct {
-	Uuid     string
-	Username string
-	Token    string
-	LastAuth time.Time
+	UserUid  string
+	Username *string
+	Password *string `json:"password,omitempty"`
+	Token    *string `json:"token"`
 }
